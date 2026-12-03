@@ -138,3 +138,34 @@ jobs:
         subject-name: ${{ env.IMAGE }}
         subject-digest: ${{ steps.push.outputs.digest }}
         push-to-registry: true
+
+  notify-failure:
+    # Open (or update) an issue assigned to the maintainer when a build on
+    # master, a tag, the weekly schedule or a manual run fails
+    needs: [lint, build]
+    if: failure() && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+
+    permissions:
+      issues: write
+
+    steps:
+    - name: Open or update failure issue
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        GH_REPO: ${{ github.repository }}
+        RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        TITLE: "CI build failed: ${{ github.workflow }}"
+        EVENT: ${{ github.event_name }}
+        REF: ${{ github.ref_name }}
+        RUN_NUMBER: ${{ github.run_number }}
+      run: |
+        body="Run [#${RUN_NUMBER}](${RUN_URL}) (${EVENT} on \`${REF}\`, commit ${GITHUB_SHA}) failed."
+        number="$(gh issue list --state open --search "in:title \"${TITLE}\"" --json number,title \
+          --jq ".[] | select(.title == \"${TITLE}\") | .number" | head -n 1)"
+        if [ -n "${number}" ]; then
+          gh issue comment "${number}" --body "${body}"
+        else
+          gh issue create --title "${TITLE}" --assignee frauhottelmann \
+            --body "${body}"$'\n\n'"Close this issue once the build is green again."
+        fi
