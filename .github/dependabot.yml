@@ -3,11 +3,15 @@ updates:
   # Base image in the Dockerfile
   - package-ecosystem: "docker"
     directory: "/"
+    assignees:
+      - "frauhottelmann"
     schedule:
       interval: "weekly"
 
   # Actions used in the workflows
   - package-ecosystem: "github-actions"
     directory: "/"
+    assignees:
+      - "frauhottelmann"
     schedule:
       interval: "weekly"
