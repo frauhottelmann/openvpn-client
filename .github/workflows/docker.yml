@@ -140,10 +140,10 @@ jobs:
         push-to-registry: true
 
   notify-failure:
-    # Open (or update) an issue assigned to the maintainer when a build on
-    # master, a tag, the weekly schedule or a manual run fails
+    # Open (or update) an issue assigned to the maintainer when the weekly
+    # scheduled build fails
     needs: [lint, build]
-    if: failure() && github.event_name != 'pull_request'
+    if: failure() && github.event_name == 'schedule'
     runs-on: ubuntu-latest
 
     permissions:
