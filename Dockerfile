@@ -3,7 +3,7 @@ FROM alpine:3
 # Package versions from the Alpine repositories. "~=" accepts any package
 # revision (e.g. 2.7.7-r0, 2.7.7-r1), so Alpine rebuilds don't break the build.
 # OPENVPN_VERSION must match the git tag of a release.
-ARG OPENVPN_VERSION=2.7.9
+ARG OPENVPN_VERSION=2.7.10
 # iptables is included for up/down scripts (e.g. a kill switch).
 ARG IPTABLES_VERSION=1.8.13
 
