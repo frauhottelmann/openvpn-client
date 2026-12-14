@@ -7,7 +7,14 @@ ARG OPENVPN_VERSION=2.7.10
 # iptables is included for up/down scripts (e.g. a kill switch).
 ARG IPTABLES_VERSION=1.8.13
 
-RUN apk add --no-cache \
+# Pull in Alpine security fixes for packages of the base image that are not
+# in the published alpine:3 image yet. CI passes the current date as
+# APK_CACHE_BUST so this layer is rebuilt at least daily instead of being
+# reused from the build cache indefinitely.
+ARG APK_CACHE_BUST=none
+RUN echo "apk cache bust: ${APK_CACHE_BUST}" \
+    && apk upgrade --no-cache \
+    && apk add --no-cache \
         "openvpn~=${OPENVPN_VERSION}" \
         "iptables~=${IPTABLES_VERSION}"
 

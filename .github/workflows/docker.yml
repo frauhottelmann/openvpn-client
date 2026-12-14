@@ -64,6 +64,12 @@ jobs:
             ;;
         esac
 
+    - name: Compute apk cache bust
+      id: cachebust
+      # Changes daily, so the "apk upgrade" layer is never reused from the
+      # GitHub Actions cache for longer than a day
+      run: echo "date=$(date -u +%Y-%m-%d)" >> "$GITHUB_OUTPUT"
+
     - name: Set up QEMU
       uses: docker/setup-qemu-action@v4
 
@@ -79,6 +85,7 @@ jobs:
         pull: true
         no-cache: ${{ github.event_name == 'schedule' }}
         tags: openvpn-client:test
+        build-args: APK_CACHE_BUST=${{ steps.cachebust.outputs.date }}
         cache-from: type=gha
         cache-to: type=gha,mode=max
 
@@ -88,6 +95,9 @@ jobs:
     - name: Scan image for vulnerabilities
       uses: aquasecurity/trivy-action@v0.36.0
       with:
+        # The action pins an older Trivy release by default; always use the
+        # newest one so detection is up to date
+        version: latest
         image-ref: openvpn-client:test
         severity: CRITICAL,HIGH
         ignore-unfixed: true
@@ -128,6 +138,7 @@ jobs:
         tags: ${{ steps.meta.outputs.tags }}
         labels: ${{ steps.meta.outputs.labels }}
         annotations: ${{ steps.meta.outputs.annotations }}
+        build-args: APK_CACHE_BUST=${{ steps.cachebust.outputs.date }}
         cache-from: type=gha
         cache-to: type=gha,mode=max
 
